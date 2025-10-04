@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 export function Login({ setToken }) {
     const [form, setForm] = useState({ username: '', password: '' });
@@ -11,21 +12,24 @@ export function Login({ setToken }) {
         setMessage('');
         
         try {
-            const response = await fetch('http://localhost:5000/api/auth/login', {
+            const response = await fetch(`${API_BASE_URL}/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(form)
             });
             
             const data = await response.json();
+            console.log('Login response:', data); // Debug log
             
-            if (data.token) {
+            if (response.ok && data.token) {
                 setToken(data.token);
                 localStorage.setItem('token', data.token);
+                setMessage(''); // Clear any error messages
             } else {
                 setMessage(data.error || 'Login failed');
             }
         } catch (error) {
+            console.error('Login error:', error); // Debug log
             setMessage('Network error. Please try again.');
         } finally {
             setIsLoading(false);
@@ -34,7 +38,7 @@ export function Login({ setToken }) {
 
     return (
         <div className="card">
-            <h2>🔑 Login</h2>
+            <h2>🔑 Welcome Back</h2>
             {message && (
                 <div className="message message-error">
                     {message}

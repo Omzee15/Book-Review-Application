@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
+import { StarRating } from './StarRating';
 
 export function ReviewForm({ bookId, token, onReview }) {
     const [form, setForm] = useState({ rating: 5, comment: '' });
@@ -11,7 +13,7 @@ export function ReviewForm({ bookId, token, onReview }) {
         setMessage('');
         
         try {
-            const response = await fetch(`http://localhost:5000/api/reviews/book/${bookId}`, {
+            const response = await fetch(`${API_BASE_URL}/reviews/book/${bookId}`, {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json', 
@@ -46,18 +48,14 @@ export function ReviewForm({ bookId, token, onReview }) {
                 </div>
             )}
             <form className="form" onSubmit={handleSubmit}>
-                <div className="rating-input">
+                <div className="form-group">
                     <label htmlFor="rating">Rating:</label>
-                    <input 
-                        id="rating"
-                        className="form-input"
-                        type="number" 
-                        min="1" 
-                        max="5" 
-                        value={form.rating} 
-                        onChange={e => setForm({ ...form, rating: parseInt(e.target.value) })}
+                    <StarRating 
+                        rating={form.rating} 
+                        onRatingChange={(rating) => setForm({ ...form, rating })}
+                        size="large"
+                        interactive={true}
                     />
-                    <span>⭐ out of 5</span>
                 </div>
                 <div className="form-group">
                     <textarea 

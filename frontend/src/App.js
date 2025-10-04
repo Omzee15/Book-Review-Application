@@ -10,6 +10,7 @@ export function App() {
     const [token, setToken] = useState(localStorage.getItem('token'));
     const [selectedBook, setSelectedBook] = useState(null);
     const [refreshBooks, setRefreshBooks] = useState(0);
+    const [isLoginMode, setIsLoginMode] = useState(false); // New state for toggling
 
     const handleLogout = () => {
         setToken(null);
@@ -21,6 +22,10 @@ export function App() {
         setRefreshBooks(prev => prev + 1);
     };
 
+    const toggleAuthMode = () => {
+        setIsLoginMode(!isLoginMode);
+    };
+
     return (
         <div className="app">
             {!token ? (
@@ -30,8 +35,42 @@ export function App() {
                         <p>Discover, Review, and Share Your Reading Experience</p>
                     </div>
                     <div className="auth-container">
-                        <Signup setToken={setToken} />
-                        <Login setToken={setToken} />
+                        <div className="auth-form-container">
+                            {isLoginMode ? (
+                                <Login setToken={setToken} />
+                            ) : (
+                                <Signup 
+                                    setToken={setToken} 
+                                    onSignupSuccess={() => setIsLoginMode(true)}
+                                />
+                            )}
+                        </div>
+                        
+                        <div className="auth-toggle">
+                            <p>
+                                {isLoginMode ? (
+                                    <>
+                                        Don't have an account?{' '}
+                                        <button 
+                                            className="btn-link" 
+                                            onClick={toggleAuthMode}
+                                        >
+                                            Sign Up
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        Already have an account?{' '}
+                                        <button 
+                                            className="btn-link" 
+                                            onClick={toggleAuthMode}
+                                        >
+                                            Login
+                                        </button>
+                                    </>
+                                )}
+                            </p>
+                        </div>
                     </div>
                 </>
             ) : (

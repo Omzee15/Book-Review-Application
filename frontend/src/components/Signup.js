@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
-export function Signup({ setToken }) {
+export function Signup({ setToken, onSignupSuccess }) {
     const [form, setForm] = useState({ username: '', password: '' });
     const [message, setMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -11,7 +12,7 @@ export function Signup({ setToken }) {
         setMessage('');
         
         try {
-            const response = await fetch('http://localhost:5000/api/auth/signup', {
+            const response = await fetch(`${API_BASE_URL}/auth/signup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(form)
@@ -20,8 +21,13 @@ export function Signup({ setToken }) {
             const data = await response.json();
             
             if (response.ok) {
-                setMessage('Account created successfully! You can now login.');
+                setMessage('Account created successfully! Redirecting to login...');
                 setForm({ username: '', password: '' });
+                
+                // Automatically switch to login after 2 seconds
+                setTimeout(() => {
+                    if (onSignupSuccess) onSignupSuccess();
+                }, 2000);
             } else {
                 setMessage(data.error || 'Failed to create account');
             }
@@ -34,7 +40,7 @@ export function Signup({ setToken }) {
 
     return (
         <div className="card">
-            <h2>🚀 Sign Up</h2>
+            <h2>🚀 Create Account</h2>
             {message && (
                 <div className={`message ${message.includes('successfully') ? 'message-success' : 'message-error'}`}>
                     {message}
@@ -62,7 +68,7 @@ export function Signup({ setToken }) {
                     />
                 </div>
                 <button className="btn btn-primary" type="submit" disabled={isLoading}>
-                    {isLoading ? 'Creating Account...' : 'Sign Up'}
+                    {isLoading ? 'Creating Account...' : 'Create Account'}
                 </button>
             </form>
         </div>

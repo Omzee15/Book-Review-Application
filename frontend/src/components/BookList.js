@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 export function BookList({ setSelectedBook, selectedBook, refreshTrigger }) {
     const [books, setBooks] = useState([]);
@@ -8,7 +9,7 @@ export function BookList({ setSelectedBook, selectedBook, refreshTrigger }) {
         const fetchBooks = async () => {
             setIsLoading(true);
             try {
-                const response = await fetch('http://localhost:5000/api/books');
+                const response = await fetch(`${API_BASE_URL}/books`);
                 const data = await response.json();
                 setBooks(data);
             } catch (error) {
